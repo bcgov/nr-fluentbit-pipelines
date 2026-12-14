@@ -8,6 +8,8 @@ This repository contains all the files needed to deploy Fluent Bit to NRM on-pre
 
 To deploy Fluent Bit using the automated pipeline, refer to [this](https://apps.nrs.gov.bc.ca/int/confluence/x/1Q3cBg) page.
 
+The deployment records the selected Fluent Bit release in Broker: the server's `fluentBitRelease` override, or the base release if no override is set. This is the release requested for installation, not an independent runtime version check.
+
 ## Deploy using command line
 
 To deploy Fluent Bit using the command line, refer to [this](https://apps.nrs.gov.bc.ca/int/confluence/x/3AYtBw) page.

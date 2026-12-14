@@ -44,7 +44,11 @@ pipeline {
                         env.FB_HOSTNAME = "${params.fluentbitHost}"
                         env.FB_HOST = commonModule.getHost("${params.fluentbitHost}")
                         env.FB_SERVER_OS = commonModule.getServerOS("${params.fluentbitHost}")
-                        env.FB_FLUENTBIT_RELEASE = commonModule.getFluentBitRelease("${params.fluentbitHost}")
+                        def fluentBitRelease = commonModule.getFluentBitRelease("${params.fluentbitHost}")
+                        if (!fluentBitRelease) {
+                            error("No Fluent Bit release configured for ${params.fluentbitHost}")
+                        }
+                        env.FB_FLUENTBIT_RELEASE = fluentBitRelease
                         if (env.FB_SERVER_OS != "linux" && env.FB_SERVER_OS != "windows") {
                             currentBuild.result = 'ABORTED'
                             error('Invalid server OS')
@@ -64,7 +68,7 @@ pipeline {
                             userName: "${params.groupDeployment ? JenkinsUtil.getUpstreamCauseUserId(currentBuild) : JenkinsUtil.getCauseUserId(currentBuild)}",
                             url: env.BUILD_URL,
                             packageInstallationName: "fluent-bit-${env.FB_OS_VARIANT}",
-                            packageInstallationVersion: ""
+                            packageInstallationVersion: env.FB_FLUENTBIT_RELEASE
                         )
                         intention.intention.actions[1].cloud.target.instance.name = params.fluentbitHost
                         intention.open()

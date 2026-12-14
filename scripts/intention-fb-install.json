@@ -37,9 +37,7 @@
         "project": "fluent",
         "environment": "production"
       },
-      "package": {
-        "version": "2.73.2"
-      }
+      "package": {}
     },
     {
       "action": "package-provision",
