@@ -4,6 +4,7 @@
 # Required env vars:
 #   NR_BROKER_JWT   - broker JWT token
 #   FB_ROLE_ID      - Vault AppRole role ID
+#   FB_FLUENTBIT_RELEASE - Fluent Bit release for the install action
 #   VAULT_TOKEN     - Vault token with unwrap permissions
 #
 # Optional env vars:
@@ -24,6 +25,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 : "${NR_BROKER_JWT:?NR_BROKER_JWT is required}"
 : "${FB_ROLE_ID:?FB_ROLE_ID is required}"
+: "${FB_FLUENTBIT_RELEASE:?FB_FLUENTBIT_RELEASE is required}"
 : "${VAULT_TOKEN:?VAULT_TOKEN is required - get one with: vault login -method=ldap username=YOUR_USER}"
 
 # Split curl response body and HTTP status using a unique delimiter
@@ -37,9 +39,9 @@ http_call() {
   _body="${response%$'\x01'*}"
 }
 
-# Build intention payload with the current user and host
-INTENTION_PAYLOAD=$(jq --arg user "$USER_ID" --arg host "$FB_HOSTNAME" \
-  '.user.name = $user | .actions[1].cloud.target.instance.name = $host' \
+# Build intention payload with the current user, host, and release
+INTENTION_PAYLOAD=$(jq --arg user "$USER_ID" --arg host "$FB_HOSTNAME" --arg release "$FB_FLUENTBIT_RELEASE" \
+  '.user.name = $user | .actions[1].cloud.target.instance.name = $host | .actions[1].package.version = $release' \
   "$SCRIPT_DIR/intention-fb-install.json")
 
 echo "==> Opening broker intention..."
